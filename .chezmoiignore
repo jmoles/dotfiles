@@ -29,3 +29,7 @@ tests
 {{- if not $have.gh }}
 .local/bin/gh
 {{- end }}
+
+{{- if ne .chezmoi.os "darwin" }}
+.lima/**
+{{- end }}

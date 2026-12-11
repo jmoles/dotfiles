@@ -1,0 +1,65 @@
+# ~/.lima/_templates/claude-fedora.yaml
+base:
+  - template:fedora
+
+vmType: "vz"
+cpus: 8
+memory: "12GiB"
+disk: "60GiB"
+
+# Keep host filesystem isolated (also pass --mount-none on limactl start)
+mounts: []
+
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      dnf install -y \
+        git \
+        glab \
+        gh \
+        uv \
+        ripgrep \
+        fd-find \
+        fzf \
+        tmux \
+        neovim \
+        gcc \
+        gcc-c++ \
+        make \
+        file \
+        findutils \
+        diffutils \
+        procps-ng \
+        openssh-clients \
+        jq \
+        perl \
+        python3 \
+        python3-pip \
+        python3-devel \
+        golang \
+        podman \
+        tcl \
+        dtc \
+        ShellCheck \
+        verilator \
+        rustup \
+        gcc-riscv64-linux-gnu \
+        rtklib \
+        age \
+        rclone
+
+  - mode: user
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      # Install Claude Code (native auto-updating Linux binary)
+      curl -fsSL https://claude.ai/install.sh | bash
+      grep -q '.local/bin' ~/.bashrc || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+
+      # Initialize Rust toolchain via Fedora's rustup package
+      if [ ! -d "$HOME/.cargo" ]; then
+        rustup-init -y --no-modify-path
+        echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.bashrc
+      fi
