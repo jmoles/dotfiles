@@ -228,6 +228,26 @@ To dry-run the whole repo without a TTY (what CI does), skip the age-encrypted
 host file, which otherwise prompts if your local copy has drifted:
 `chezmoi apply --dry-run --source "$PWD" --exclude=encrypted,externals`
 
+## Lima dev VM (`snoq`)
+
+[`private_dot_lima/_templates/claude-fedora.yaml`](private_dot_lima/_templates/claude-fedora.yaml)
+is a Fedora [Lima](https://lima-vm.io/) template for the headless dev VM.
+`~/.ssh/config.d/lima` includes Lima's per-VM SSH configs, and the `snoq`
+alias (`limactl shell snoq`) opens a shell in it.
+
+Create it with `limactl start --name=snoq --mount-none ~/.lima/_templates/claude-fedora.yaml`.
+The template has `mounts: []`, and `--mount-none` keeps the host filesystem
+isolated.
+
+The provision scripts run only on a VM's first boot. After adding a package to
+the template, install it by hand in a running VM (`snoq sudo dnf install ...`)
+or recreate the VM, which wipes its disk.
+
+KiCad is installed for `kicad-cli` only (Fedora has no CLI-only package), with
+weak dependencies off to skip `kicad-packages3d` and `kicad-doc`. There is no
+display in the VM, so the GUI is unusable. STEP and render exports lack
+component 3D models until you `dnf install kicad-packages3d`.
+
 ## Optional
 
 These only add to `PATH` or define aliases. Install them as needed; nothing

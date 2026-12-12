@@ -20,6 +20,7 @@ provision:
         glab \
         gh \
         uv \
+        vim \
         ripgrep \
         fd-find \
         fzf \
@@ -49,6 +50,12 @@ provision:
         rtklib \
         age \
         rclone
+
+      # Only kicad-cli is needed (Fedora ships it in the main kicad package, no
+      # CLI-only split). Separate transaction so weak deps are skipped for
+      # kicad alone. This omits kicad-packages3d (3.4 GB installed), so STEP
+      # and render exports have no component models; install it if needed.
+      dnf install -y --setopt=install_weak_deps=False kicad
 
   - mode: user
     script: |
