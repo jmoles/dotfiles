@@ -17,6 +17,7 @@ provision:
       set -eux -o pipefail
       dnf install -y \
         git \
+        git-lfs \
         glab \
         gh \
         uv \
