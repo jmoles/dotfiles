@@ -18,14 +18,17 @@ self_dir=$(cd "$(dirname "$0")" && pwd -P)
 
 if [ "$name" = pre-commit ]; then
     if command -v betterleaks >/dev/null 2>&1; then
-        # --redact keeps any hit out of terminal scrollback; --verbose at warn
-        # level is silent on clean commits but shows file/line on a hit.
+        # betterleaks 2.x has no staged/pre-commit mode on `git` (those flags
+        # were gitleaks'), so the staged diff is piped to `stdin` instead.
+        # --diff-filter=d skips deleted files: a secret being removed is not
+        # a leak. --redact keeps any hit out of terminal scrollback.
         # Never add --validation: it sends findings to third-party APIs.
         # Leaks get their own exit code because betterleaks also exits 1 on
-        # fatal errors (e.g. a malformed .gitleaks.toml).
+        # fatal errors (e.g. a malformed config).
         rc=0
-        betterleaks git --pre-commit --staged --redact --no-banner \
-            --log-level warn --verbose --exit-code 99 . || rc=$?
+        git diff --cached --diff-filter=d --no-color --no-ext-diff |
+            betterleaks stdin --redact --no-banner --log-level warn \
+                --exit-code 99 || rc=$?
         if [ "$rc" -eq 99 ]; then
             echo "pre-commit: betterleaks flagged staged changes; commit blocked." >&2
             echo "pre-commit: false positive? allowlist it in .gitleaksignore/.gitleaks.toml, or commit with --no-verify." >&2
